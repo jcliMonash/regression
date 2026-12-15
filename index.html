@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linear Regression: An Interactive Explainer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --soft: #f6f7fb;
+      --accent: #4f46e5;
+      --accent-2: #10b981;
+      --warm: #f59e0b;
+      --danger: #ef4444;
+      --card: #ffffff;
+      --line: #e5e7eb;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: #fbfbfd;
+      line-height: 1.6;
+    }
+    .hero {
+      background: linear-gradient(180deg, #eef2ff 0%, #fbfbfd 100%);
+      padding: 56px 0 32px;
+      border-bottom: 1px solid #e8eaf6;
+    }
+    .hero .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: #e8eaff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4.5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .hero .lead {
+      color: #4b5563;
+      max-width: 780px;
+      font-size: 18px;
+    }
+    .section {
+      padding: 40px 0;
+      scroll-margin-top: 72px;
+    }
+    .step-nav {
+      background: rgba(255,255,255,0.97);
+      border-bottom: 1px solid var(--line);
+      z-index: 1030;
+    }
+    .step-nav .nav-link-pill {
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .section h2 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+    }
+    .section-intro {
+      color: var(--muted);
+      max-width: 760px;
+      margin-bottom: 24px;
+    }
+    .soft-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      height: 100%;
+    }
+    .soft-card h3 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .soft-card p {
+      color: var(--muted);
+      margin-bottom: 0;
+      font-size: 15px;
+    }
+    .mini-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .equation-box {
+      background: #f8f9ff;
+      border: 1px solid #dde2ff;
+      border-radius: 14px;
+      padding: 22px 24px;
+      font-size: 20px;
+      font-weight: 500;
+      text-align: center;
+      color: #312e81;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .equation-box .eq-var {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .equation-box .eq-param {
+      display: inline-block;
+      min-width: 48px;
+      padding: 2px 6px;
+      border-bottom: 2px solid #a5b4fc;
+      color: #4338ca;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .param-control {
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .param-control label {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .param-control .param-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .param-control input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .param-hint {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+    .metric {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      text-align: center;
+    }
+    .metric .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .metric .metric-value {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .metric .metric-value.good { color: #059669; }
+    .metric .metric-value.ok { color: #d97706; }
+    .metric .metric-value.bad { color: #dc2626; }
+    .chart-wrap {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .chart-wrap canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .chart-caption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: #555;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot {
+      width: 12px; height: 12px; border-radius: 3px; display: inline-block;
+    }
+    .legend-dot.circle { border-radius: 50%; }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+    .btn-accent:hover { background: #4338ca; color: #fff; }
+    .btn-accent:disabled { background: #a5b4fc; color: #fff; }
+    .btn-soft {
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+    .btn-soft:hover { background: #e0e7ff; color: #3730a3; }
+    .step-card {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .step-card:last-child { border-bottom: none; padding-bottom: 0; }
+    .step-card:first-of-type { padding-top: 0; }
+    .step-num {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      background: #eef2ff;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-card h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+    .step-card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+    }
+    .note strong { color: #92400e; }
+    .predict-result {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+    .predict-result .price-label {
+      font-size: 13px;
+      color: #065f46;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .predict-result .price-value {
+      font-size: 40px;
+      font-weight: 700;
+      color: #047857;
+      font-variant-numeric: tabular-nums;
+    }
+    .predict-result .price-note {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 8px;
+    }
+    .data-table-wrap {
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .data-table-wrap table { margin: 0; }
+    .data-table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: #f9fafb;
+      z-index: 1;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #555;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #eef2ff;
+      color: #4338ca;
+    }
+    footer {
+      padding: 32px 0 48px;
+      color: #888;
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+      margin-top: 16px;
+    }
+    .formula-inline {
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+    @media (max-width: 768px) {
+      .equation-box { font-size: 17px; }
+      .predict-result .price-value { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HERO -->
+  <header class="hero">
+    <div class="container">
+      <span class="eyebrow">Interactive explainer</span>
+      <h1>Linear Regression, from scratch</h1>
+      <p class="lead">
+        How do you draw the "best" line through a cloud of points? In this walkthrough you'll build the idea of linear regression yourself:
+        you'll fit a line by hand, feel what "error" means, watch an optimizer learn the best parameters, and then use your model to predict a house price.
+      </p>
+    </div>
+  </header>
+
+  <nav class="sticky-top step-nav" aria-label="Explainer steps">
+    <div class="container d-flex gap-2 py-2 overflow-x-auto">
+      <a class="btn btn-sm btn-soft nav-link-pill" href="#step1">1 &middot; What is it?</a>
+      <a class="btn btn-sm btn-soft nav-link-pill" href="#step2">2 &middot; The data</a>
+      <a class="btn btn-sm btn-soft nav-link-pill" href="#step3">3 &middot; Fit it by hand</a>
+      <a class="btn btn-sm btn-soft nav-link-pill" href="#step4">4 &middot; How optimization works</a>
+      <a class="btn btn-sm btn-soft nav-link-pill" href="#step5">5 &middot; Watch it learn</a>
+      <a class="btn btn-sm btn-soft nav-link-pill" href="#step6">6 &middot; Predict a price</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- STEP 1: WHAT IS IT -->
+    <section class="section" id="step1">
+      <p class="section-title">Step 1</p>
+      <h2>What does linear regression do?</h2>
+      <p class="section-intro">
+        Linear regression finds a <strong>straight-line relationship</strong> between inputs (features) and an output you want to predict.
+        Given examples where you know both the features and the answer, it learns a line that best summarizes the trend &mdash; so you can predict the answer for new examples.
+      </p>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="soft-card">
+            <div class="mini-label" style="color:#4f46e5;">The idea</div>
+            <h3>Fit a line to data</h3>
+            <p>We assume the output changes at a roughly constant rate with each feature. The model's job is to find the slope and intercept of that line.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="soft-card">
+            <div class="mini-label" style="color:#059669;">The goal</div>
+            <h3>Make good predictions</h3>
+            <p>Once the line is fit, you can plug in new feature values and read off a prediction &mdash; like estimating a house price from its size and age.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="soft-card">
+            <div class="mini-label" style="color:#d97706;">The trick</div>
+            <h3>Measure &amp; minimize error</h3>
+            <p>We define what "wrong" means (the error), then adjust the line's parameters until that error is as small as possible. That's the whole game.</p>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4"><a href="#step2" class="btn btn-soft btn-sm">Next: meet the data &rarr;</a></div>
+    </section>
+
+    <!-- STEP 2: THE DATA -->
+    <section class="section pt-0" id="step2">
+      <p class="section-title">Step 2</p>
+      <h2>Meet the data: houses</h2>
+      <p class="section-intro">
+        Let's work with a small, made-up dataset of houses. Each house has <strong>two features</strong> we can measure,
+        and the <strong>price</strong> it sold for. Our mission: learn a formula that predicts price from the features.
+      </p>
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="soft-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <div>
+                <h3 class="mb-1">The house dataset</h3>
+                <p style="font-size:13px; color:var(--muted); margin:0;"><span id="dataCount">12</span> houses &bull; 2 features &bull; 1 target</p>
+              </div>
+              <button class="btn btn-soft btn-sm" id="btnNewData" type="button">Generate new data</button>
+            </div>
+            <div class="data-table-wrap">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Size (sq ft)</th>
+                    <th>Age (years)</th>
+                    <th>Price ($k)</th>
+                  </tr>
+                </thead>
+                <tbody id="dataTableBody">
+                  <!-- filled by JS -->
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-3 mb-0" style="font-size:13px; color:var(--muted);">
+              <span class="pill">Feature 1</span> <strong>Size</strong> &mdash; bigger houses tend to cost more.
+              &nbsp;&nbsp;<span class="pill" style="background:#fef3c7;color:#92400e;">Feature 2</span> <strong>Age</strong> &mdash; older houses tend to cost a bit less.
+            </p>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="soft-card">
+            <h3 class="mb-2">What are we trying to learn?</h3>
+            <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">
+              We want a formula that takes a house's size and age and outputs a price. Because we have two features, our "line" is actually a flat plane in 3D &mdash; but the idea is identical. The equation looks like this:
+            </p>
+            <div style="background:#f8f9ff; border:1px solid #e0e4ff; border-radius:10px; padding:16px; font-size:16px; text-align:center; color:#312e81;">
+              <span style="color:#4f46e5; font-weight:700;">price</span> =
+              b<sub>0</sub>
+              + b<sub>1</sub> &times; <span style="color:#4f46e5;">size</span>
+              + b<sub>2</sub> &times; <span style="color:#4f46e5;">age</span>
+            </div>
+            <p style="font-size:14px; color:var(--muted); margin-top:14px; margin-bottom:0;">
+              The numbers <strong>b<sub>0</sub></strong>, <strong>b<sub>1</sub></strong>, and <strong>b<sub>2</sub></strong> are the <em>parameters</em> (or weights). 
+              <strong>b<sub>0</sub></strong> is the base price (intercept), <strong>b<sub>1</sub></strong> is how much price changes per sq ft, and <strong>b<sub>2</sub></strong> is how much price changes per year of age.
+              Finding the right values for them is what "training" means.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4"><a href="#step3" class="btn btn-soft btn-sm">Next: fit the line yourself &rarr;</a></div>
+    </section>
+    <!-- STEP 3: FIT BY HAND -->
+    <section class="section pt-0" id="step3">
+      <p class="section-title">Step 3</p>
+      <h2>Try fitting the model yourself</h2>
+      <p class="section-intro">
+        Here's the linear regression equation. Your job: tweak the three parameters until the line fits the data well.
+        Watch how the <strong>error</strong> changes as you adjust them. This is exactly what a machine learning algorithm does &mdash; just automatically.
+        <strong>Pause and notice:</strong> you are inventing the core loop of supervised learning yourself &mdash; define an error, then search for the parameters that shrink it.
+      </p>
+
+      <div class="equation-box" id="equationBox">
+        <span class="eq-var">price</span> =
+        <span class="eq-param" id="eqB0">80.0</span>
+        + <span class="eq-param" id="eqB1">0.050</span> &times; <span class="eq-var">size</span>
+        + (<span class="eq-param" id="eqB2">0.50</span>) &times; <span class="eq-var">age</span>
+        <div style="font-size:13px; color:#6b7280; margin-top:10px; font-weight:400;">
+          (price in $k, size in sq ft, age in years)
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="soft-card">
+            <h3 class="mb-3">Your parameters</h3>
+
+            <div class="param-control">
+              <label for="b0Range">
+                <span>b<sub>0</sub> &nbsp; (base price / intercept)</span>
+                <span class="param-val" id="b0Val">80.0</span>
+              </label>
+              <input type="range" id="b0Range" min="-50" max="300" step="1" value="80">
+              <div class="param-hint">The starting price when size and age are zero.</div>
+            </div>
+
+            <div class="param-control">
+              <label for="b1Range">
+                <span>b<sub>1</sub> &nbsp; (size weight, $k per sq ft)</span>
+                <span class="param-val" id="b1Val">0.050</span>
+              </label>
+              <input type="range" id="b1Range" min="-0.05" max="0.35" step="0.005" value="0.05">
+              <div class="param-hint">How much the price goes up per extra square foot.</div>
+            </div>
+
+            <div class="param-control">
+              <label for="b2Range">
+                <span>b<sub>2</sub> &nbsp; (age weight, $k per year)</span>
+                <span class="param-val" id="b2Val">0.50</span>
+              </label>
+              <input type="range" id="b2Range" min="-5" max="3" step="0.1" value="0.5">
+              <div class="param-hint">How much the price changes per year of age (usually negative).</div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+              <button class="btn btn-soft btn-sm" id="btnResetParams" type="button">Reset</button>
+              <button class="btn btn-soft btn-sm" id="btnRandomParams" type="button">Randomize</button>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="row g-2">
+              <div class="col-6">
+                <div class="metric">
+                  <div class="metric-label">Mean Squared Error</div>
+                  <div class="metric-value bad" id="mseVal">—</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="metric">
+                  <div class="metric-label">Avg. error</div>
+                  <div class="metric-value" id="maeVal">—</div>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:12px; color:#888; margin-top:10px; margin-bottom:0;">
+              <strong>MSE</strong> squares each prediction's error, then averages them. Squaring makes big mistakes hurt more, and makes the math smooth to optimize. Lower is better.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="chart-wrap">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+              <div>
+                <div class="mini-label mb-0">Price vs. Size</div>
+                <div style="font-size:13px; color:var(--muted);">Each dot is a house. The line shows your model's prediction (at average age).</div>
+              </div>
+              <div class="form-check form-switch" style="font-size:13px;">
+                <input class="form-check-input" type="checkbox" id="toggleResiduals" checked>
+                <label class="form-check-label" for="toggleResiduals">Show errors</label>
+              </div>
+            </div>
+            <canvas id="mainChart" width="900" height="520" role="img" aria-label="Scatter plot of house prices versus size, with the model line and prediction errors"></canvas>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot circle" style="background:#4f46e5;"></span> Actual houses</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#10b981; height:3px; width:18px; border-radius:2px;"></span> Your model's line</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#f59e0b; height:10px; width:3px; border-radius:2px;"></span> Prediction error (residual)</span>
+            </div>
+            <p class="chart-caption" id="chartCaption">
+              The orange lines show how far each house's real price is from what your model predicts. Try to make them small!
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4"><a href="#step4" class="btn btn-soft btn-sm">Next: how the computer finds the best fit &rarr;</a></div>
+    </section>
+    <!-- STEP 4: HOW OPTIMIZATION WORKS -->
+    <section class="section pt-0" id="step4">
+      <p class="section-title">Step 4</p>
+      <h2>How does the computer find the best fit?</h2>
+      <p class="section-intro">
+        Tweaking sliders by hand works, but it's slow and imprecise. Instead, we use an algorithm called <strong>gradient descent</strong>.
+        The idea is beautifully simple: measure which way is "downhill" on the error surface, then take a small step in that direction. Repeat.
+      </p>
+
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="soft-card">
+            <h3 class="mb-3">The recipe (gradient descent)</h3>
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <div>
+                <h4>Start somewhere</h4>
+                <p>Pick initial values for b<sub>0</sub>, b<sub>1</sub>, b<sub>2</sub> (even random ones).</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <div>
+                <h4>Measure the error</h4>
+                <p>Compute the Mean Squared Error across all houses. This tells us how bad the current line is.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <div>
+                <h4>Find the slope of the error</h4>
+                <p>For each parameter, calculate the <em>gradient</em>: how much the error would change if we nudged that parameter a tiny bit. This is the "which way is downhill?" step.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">4</div>
+              <div>
+                <h4>Take a small step downhill</h4>
+                <p>Update each parameter: <span class="formula-inline">b = b - learning_rate &times; gradient</span>. The learning rate controls how big each step is.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">5</div>
+              <div>
+                <h4>Repeat until it settles</h4>
+                <p>Do steps 2&ndash;4 over and over. The error drops, the steps get smaller, and the line converges to the best fit.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="soft-card h-100">
+            <h3 class="mb-2">Why "gradient"?</h3>
+            <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">
+              Imagine the error as a landscape: every possible combination of parameters gives you a height (the error). 
+              We want to find the lowest valley. The gradient is the local slope of that landscape &mdash; it points uphill, so we go the opposite way.
+            </p>
+            <div class="note mb-3">
+              <strong>The key insight:</strong> You don't need to see the whole landscape. At any point, you can feel which way is downhill just by checking the gradient. That's enough to find the bottom.
+            </div>
+            <p style="font-size:14px; color:var(--muted); margin-bottom:10px;">
+              For our MSE loss, the gradients have a nice closed form. For each house we compute the prediction error <span class="formula-inline">(predicted - actual)</span>. One practical wrinkle: sizes are in the thousands and ages in the tens, so a single step size that suits one knob wildly overshoots the other. Real practitioners therefore <strong>standardize</strong> each feature first &mdash; subtract its mean and divide by its spread (standard deviation) &mdash; so all the knobs live on a comparable scale. We run gradient descent in that standardized space, then convert the answer back to b<sub>0</sub>, b<sub>1</sub>, b<sub>2</sub> for display. In standardized units (z<sub>size</sub>, z<sub>age</sub>):
+            </p>
+            <div style="background:#f9fafb; border:1px solid #eee; border-radius:10px; padding:14px 16px; font-size:14px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color:#374151; line-height:1.8;">
+              gradient_B0 = (2/n) &times; &Sigma; (error)<br>
+              gradient_B1 = (2/n) &times; &Sigma; (error &times; z_size)<br>
+              gradient_B2 = (2/n) &times; &Sigma; (error &times; z_age)<br>
+              B = B &minus; learning_rate &times; gradient &nbsp;(then convert back)
+            </div>
+            <p style="font-size:13px; color:#777; margin-top:12px; margin-bottom:0;">
+              This is just calculus telling us "how sensitive is the error to each knob?" &mdash; which is exactly what you were doing by feel when you moved the sliders.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4"><a href="#step5" class="btn btn-soft btn-sm">Next: watch it learn &rarr;</a></div>
+    </section>
+    <!-- STEP 5: OPTIMIZATION INTERACTIVE -->
+    <section class="section pt-0" id="step5">
+      <p class="section-title">Step 5</p>
+      <h2>Watch it learn (and steer it)</h2>
+      <p class="section-intro">
+        This is where it clicks. Use the controls to run gradient descent. You can take <strong>one step at a time</strong> to see exactly what the algorithm does,
+        or let it run automatically. Sound familiar? It is exactly what your hands did in Step 3 &mdash; you just handed the tweaking to code. The parameters, the line, and the error all update live &mdash; so you can see the "downhill" logic in action.
+      </p>
+
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="soft-card">
+            <h3 class="mb-3">Optimization controls</h3>
+
+            <div class="param-control">
+              <label for="lrRange">
+                <span>Learning rate</span>
+                <span class="param-val" id="lrVal">0.10</span>
+              </label>
+              <input type="range" id="lrRange" min="0.01" max="1.50" step="0.01" value="0.10">
+              <div class="param-hint">How big each step is, in standardized units (see Step 4). Too small = slow. Around 1 or more = overshoots and diverges.</div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              <button class="btn btn-accent" id="btnStep" type="button">Take 1 step</button>
+              <button class="btn btn-soft" id="btnAuto" type="button">Auto-optimize</button>
+              <button class="btn btn-outline-secondary" id="btnPause" type="button" style="display:none;">Pause</button>
+            </div>
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              <button class="btn btn-outline-secondary btn-sm" id="btnResetOpt" type="button">Reset to my sliders</button>
+              <button class="btn btn-outline-secondary btn-sm" id="btnZeroOpt" type="button">Start from scratch (zeros)</button>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <div class="metric">
+                  <div class="metric-label">Steps taken</div>
+                  <div class="metric-value" id="stepCount">0</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="metric">
+                  <div class="metric-label">Current MSE</div>
+                  <div class="metric-value" id="optMseVal">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-3" style="background:#f8fafc; border:1px solid #eaeef3;">
+              <div class="mini-label">Current parameters</div>
+              <div style="font-size:14px; font-variant-numeric: tabular-nums; line-height:1.9;">
+                <div>b<sub>0</sub> (base) = <strong id="optB0">80.0</strong></div>
+                <div>b<sub>1</sub> (size) = <strong id="optB1">0.050000</strong></div>
+                <div>b<sub>2</sub> (age) = <strong id="optB2">0.500</strong></div>
+              </div>
+            </div>
+
+            <div id="optStatus" class="mt-3" style="font-size:13px; color:var(--muted); min-height:40px;">
+              Ready. Try clicking <strong>Take 1 step</strong> to see one gradient descent update.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="chart-wrap mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+              <div>
+                <div class="mini-label mb-0">Error over time</div>
+                <div style="font-size:13px; color:var(--muted);">Mean Squared Error after each step. Watch it fall as the model learns.</div>
+              </div>
+              <span class="pill" id="convergeBadge" style="display:none; background:#ecfdf5; color:#065f46;">Converged!</span>
+            </div>
+            <canvas id="lossChart" width="900" height="300" role="img" aria-label="Chart of prediction error over optimization steps"></canvas>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+              <div>
+                <div class="mini-label mb-0">The "downhill" view (error landscape)</div>
+                <div style="font-size:13px; color:var(--muted);">How the error changes when you vary <strong>one</strong> parameter (keeping the others fixed at their current values). The dot is where you are now.</div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <label for="landscapeParam" style="font-size:13px; color:#555; white-space:nowrap;">View parameter:</label>
+                <select id="landscapeParam" class="form-select form-select-sm" style="width:auto;">
+                  <option value="b1" selected>b1 (size weight)</option>
+                  <option value="b2">b2 (age weight)</option>
+                  <option value="b0">b0 (base price)</option>
+                </select>
+              </div>
+            </div>
+            <canvas id="landscapeChart" width="900" height="280" role="img" aria-label="Chart of error versus one parameter, showing the downhill direction"></canvas>
+            <p class="chart-caption" id="landscapeCaption">
+              The pink arrow shows the gradient: it points uphill. Gradient descent steps the opposite way &mdash; downhill toward lower error.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="note mt-4">
+        <strong>Try this:</strong> Set a very large learning rate and hit Auto-optimize &mdash; you'll see the error explode as the steps overshoot. Then lower it and watch it converge smoothly. 
+        This is the real tradeoff engineers tune when training models. You just invented (and debugged) linear regression.
+      </div>
+      <div class="mt-4"><a href="#step6" class="btn btn-soft btn-sm">Next: predict a house price &rarr;</a></div>
+    </section>
+    <!-- STEP 6: PREDICT -->
+    <section class="section pt-0" id="step6">
+      <p class="section-title">Step 6</p>
+      <h2>Use your model to predict</h2>
+      <p class="section-intro">
+        Now that you have a fitted model, you can use it. Enter the features of a house and the equation will estimate its price.
+        This is the payoff: the line you learned from data now generalizes to new cases.
+      </p>
+
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="soft-card">
+            <h3 class="mb-3">Enter house features</h3>
+
+            <div class="mb-3">
+              <label for="predSize" class="form-label" style="font-weight:600; font-size:14px;">Size (square feet)</label>
+              <input type="number" class="form-control" id="predSize" value="1800" min="400" max="4000" step="50">
+              <div class="form-text">Try something between 800 and 3000 sq ft.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="predAge" class="form-label" style="font-weight:600; font-size:14px;">Age (years)</label>
+              <input type="number" class="form-control" id="predAge" value="15" min="0" max="100" step="1">
+              <div class="form-text">How old is the house?</div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn btn-accent" id="btnPredict" type="button">Estimate price</button>
+              <button class="btn btn-soft" id="btnUseOptimized" type="button">Use optimized parameters</button>
+            </div>
+            <p style="font-size:12px; color:#888; margin-top:10px; margin-bottom:0;">
+              "Use optimized parameters" copies the best-fit values from Step 5 into the prediction (and also into the Step 3 sliders).
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="soft-card h-100 d-flex flex-column justify-content-center">
+            <div class="predict-result mb-3">
+              <div class="price-label">Estimated house price</div>
+              <div class="price-value" id="predPrice">$—</div>
+              <div class="price-note" id="predNote">Enter features and click "Estimate price".</div>
+            </div>
+
+            <div style="background:#f9fafb; border:1px solid #eee; border-radius:10px; padding:16px;">
+              <div class="mini-label">The calculation</div>
+              <div id="predCalc" style="font-size:15px; color:#374151; line-height:1.9; font-variant-numeric: tabular-nums;">
+                price = b<sub>0</sub> + b<sub>1</sub> &times; size + b<sub>2</sub> &times; age
+              </div>
+            </div>
+
+            <p style="font-size:13px; color:var(--muted); margin-top:14px; margin-bottom:0;">
+              <strong>A note on trust:</strong> This model is only as good as its data and its assumptions. It assumes a straight-line relationship and only knows about two features. 
+              Real house prices depend on location, condition, schools, and much more &mdash; but the same core idea scales up to those richer models.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container d-flex justify-content-between flex-wrap gap-2">
+      <div><strong>Linear Regression Interactive Explainer</strong> &mdash; built with HTML, plain JS, and Bootstrap.</div>
+      <div>Core idea: define error, then minimize it.</div>
+    </div>
+  </footer>
+  <script>
+    // ------------------------------------------------------------
+    // Data: synthetic house dataset (2 features + target)
+    // ------------------------------------------------------------
+    let houses = [];
+    const DEFAULT_B0 = 80, DEFAULT_B1 = 0.05, DEFAULT_B2 = 0.5;
+    let featStats = { meanSize: 0, sdSize: 1, meanAge: 0, sdAge: 1 };
+
+    function randn() {
+      // Box-Muller transform for a little Gaussian noise
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function generateData(n = 14) {
+      const data = [];
+      // True-ish underlying relationship (unknown to the "user" in spirit, but we generate from it):
+      // price = 40 + 0.13 * size - 1.1 * age + noise
+      for (let i = 0; i < n; i++) {
+        const size = Math.round(800 + Math.random() * 2200); // 800 - 3000 sq ft
+        const age = Math.round(Math.random() * 60);            // 0 - 60 years
+        const noise = randn() * 18; // $k noise
+        let price = 40 + 0.13 * size - 1.1 * age + noise;
+        price = Math.max(60, Math.round(price * 10) / 10);
+        data.push({ size, age, price });
+      }
+      // Sort by size for nicer table/chart reading
+      data.sort((a, b) => a.size - b.size);
+      return data;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('dataTableBody');
+      tbody.innerHTML = houses.map((h, i) => `
+        <tr>
+          <td style="color:#888;">${i + 1}</td>
+          <td>${h.size.toLocaleString()}</td>
+          <td>${h.age}</td>
+          <td><strong>$${h.price.toFixed(1)}k</strong></td>
+        </tr>
+      `).join('');
+      document.getElementById('dataCount').textContent = houses.length;
+    }
+
+    // ------------------------------------------------------------
+    // Model helpers
+    // ------------------------------------------------------------
+    function predict(b0, b1, b2, size, age) {
+      return b0 + b1 * size + b2 * age;
+    }
+
+    function computeMSE(b0, b1, b2, data) {
+      let sum = 0;
+      for (const h of data) {
+        const err = predict(b0, b1, b2, h.size, h.age) - h.price;
+        sum += err * err;
+      }
+      return sum / data.length;
+    }
+
+    function computeMAE(b0, b1, b2, data) {
+      let sum = 0;
+      for (const h of data) {
+        sum += Math.abs(predict(b0, b1, b2, h.size, h.age) - h.price);
+      }
+      return sum / data.length;
+    }
+
+    function averageAge(data) {
+      if (!data.length) return 0;
+      return data.reduce((s, h) => s + h.age, 0) / data.length;
+    }
+
+    // Feature standardization: size ~2000 and age ~30 need comparable scales
+    // for gradient descent, so we optimize in z-score space and convert back.
+    function computeFeatStats(data) {
+      const n = data.length || 1;
+      const meanSize = data.reduce((s, h) => s + h.size, 0) / n;
+      const meanAge = data.reduce((s, h) => s + h.age, 0) / n;
+      const varSize = data.reduce((s, h) => s + (h.size - meanSize) ** 2, 0) / n;
+      const varAge = data.reduce((s, h) => s + (h.age - meanAge) ** 2, 0) / n;
+      featStats = {
+        meanSize, meanAge,
+        sdSize: Math.sqrt(varSize) || 1,
+        sdAge: Math.sqrt(varAge) || 1
+      };
+      return featStats;
+    }
+
+    function rawToStd(b0, b1, b2, stats) {
+      const B1 = b1 * stats.sdSize;
+      const B2 = b2 * stats.sdAge;
+      const B0 = b0 + B1 * stats.meanSize / stats.sdSize + B2 * stats.meanAge / stats.sdAge;
+      return { B0, B1, B2 };
+    }
+
+    function stdToRaw(B0, B1, B2, stats) {
+      return {
+        b0: B0 - B1 * stats.meanSize / stats.sdSize - B2 * stats.meanAge / stats.sdAge,
+        b1: B1 / stats.sdSize,
+        b2: B2 / stats.sdAge
+      };
+    }
+
+    function computeGradientsStd(B0, B1, B2, data, stats) {
+      let g0 = 0, g1 = 0, g2 = 0;
+      const n = data.length;
+      for (const h of data) {
+        const zs = (h.size - stats.meanSize) / stats.sdSize;
+        const za = (h.age - stats.meanAge) / stats.sdAge;
+        const err = (B0 + B1 * zs + B2 * za) - h.price;
+        g0 += err;
+        g1 += err * zs;
+        g2 += err * za;
+      }
+      return { g0: 2 * g0 / n, g1: 2 * g1 / n, g2: 2 * g2 / n };
+    }
+
+    // ------------------------------------------------------------
+    // Manual fitting (Step 3)
+    // ------------------------------------------------------------
+    const b0Range = document.getElementById('b0Range');
+    const b1Range = document.getElementById('b1Range');
+    const b2Range = document.getElementById('b2Range');
+    const b0Val = document.getElementById('b0Val');
+    const b1Val = document.getElementById('b1Val');
+    const b2Val = document.getElementById('b2Val');
+    const eqB0 = document.getElementById('eqB0');
+    const eqB1 = document.getElementById('eqB1');
+    const eqB2 = document.getElementById('eqB2');
+    const mseVal = document.getElementById('mseVal');
+    const maeVal = document.getElementById('maeVal');
+    const toggleResiduals = document.getElementById('toggleResiduals');
+
+    function getManualParams() {
+      return {
+        b0: parseFloat(b0Range.value),
+        b1: parseFloat(b1Range.value),
+        b2: parseFloat(b2Range.value)
+      };
+    }
+
+    function setManualParams(b0, b1, b2) {
+      b0Range.value = clamp(b0, parseFloat(b0Range.min), parseFloat(b0Range.max));
+      b1Range.value = clamp(b1, parseFloat(b1Range.min), parseFloat(b1Range.max));
+      b2Range.value = clamp(b2, parseFloat(b2Range.min), parseFloat(b2Range.max));
+      syncManualUI();
+    }
+
+    function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+    function syncManualUI() {
+      const { b0, b1, b2 } = getManualParams();
+      b0Val.textContent = b0.toFixed(1);
+      b1Val.textContent = b1.toFixed(3);
+      b2Val.textContent = b2.toFixed(2);
+      eqB0.textContent = b0.toFixed(1);
+      eqB1.textContent = b1.toFixed(3);
+      eqB2.textContent = b2.toFixed(2);
+
+      const mse = computeMSE(b0, b1, b2, houses);
+      const mae = computeMAE(b0, b1, b2, houses);
+      mseVal.textContent = formatNumber(mse, 1);
+      maeVal.textContent = '$' + formatNumber(mae, 1) + 'k';
+
+      // Color code MSE roughly
+      mseVal.className = 'metric-value ' + (mse < 700 ? 'good' : mse < 2500 ? 'ok' : 'bad');
+
+      drawMainChart();
+      // Keep prediction in sync with current manual params
+      updatePrediction();
+    }
+
+    function formatNumber(n, decimals) {
+      if (!isFinite(n)) return '—';
+      const fixed = n.toFixed(decimals);
+      const parts = fixed.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    }
+
+    [b0Range, b1Range, b2Range].forEach(el => el.addEventListener('input', () => {
+      // When user manually adjusts, also sync the optimizer's "current" params to match
+      // so they can continue optimizing from here.
+      syncManualUI();
+      setOptParams(getManualParams().b0, getManualParams().b1, getManualParams().b2, true);
+    }));
+
+    document.getElementById('btnResetParams').addEventListener('click', () => {
+      setManualParams(DEFAULT_B0, DEFAULT_B1, DEFAULT_B2);
+      setOptParams(DEFAULT_B0, DEFAULT_B1, DEFAULT_B2, true);
+    });
+
+    document.getElementById('btnRandomParams').addEventListener('click', () => {
+      const b0 = Math.round(-20 + Math.random() * 200);
+      const b1 = parseFloat((Math.random() * 0.25).toFixed(3));
+      const b2 = parseFloat((-3 + Math.random() * 3).toFixed(2));
+      setManualParams(b0, b1, b2);
+      setOptParams(b0, b1, b2, true);
+    });
+
+    toggleResiduals.addEventListener('change', drawMainChart);
+
+    // ------------------------------------------------------------
+    // Chart drawing: main scatter + line
+    // ------------------------------------------------------------
+    const mainCanvas = document.getElementById('mainChart');
+    const mainCtx = mainCanvas.getContext('2d');
+
+    function getChartBounds() {
+      const { b0, b1, b2 } = getManualParams();
+      return getChartBoundsForParams(b0, b1, b2);
+    }
+
+    function getChartBoundsForParams(b0, b1, b2) {
+      const padding = { top: 30, right: 30, bottom: 50, left: 65 };
+      const w = mainCanvas.width;
+      const h = mainCanvas.height;
+      const sizes = houses.map(h => h.size);
+      const prices = houses.map(h => h.price);
+      const minX = Math.floor((Math.min(...sizes) - 100) / 100) * 100;
+      const maxX = Math.ceil((Math.max(...sizes) + 100) / 100) * 100;
+      // Also consider line endpoints for y range
+      const avgAge = averageAge(houses);
+      const lineY1 = b0 + b1 * minX + b2 * avgAge;
+      const lineY2 = b0 + b1 * maxX + b2 * avgAge;
+      const allY = prices.concat([lineY1, lineY2]).filter(v => isFinite(v));
+      let minY = Math.floor((Math.min(...allY) - 40) / 50) * 50;
+      let maxY = Math.ceil((Math.max(...allY) + 40) / 50) * 50;
+      if (!isFinite(minY) || !isFinite(maxY)) { minY = 0; maxY = 500; }
+      if (minY < -200) minY = -200;
+      if (maxY > 2000) maxY = 2000;
+      if (maxY - minY < 100) maxY = minY + 100;
+      return { padding, w, h, minX, maxX, minY, maxY };
+    }
+
+    function xToPx(x, b) {
+      return b.padding.left + (x - b.minX) / (b.maxX - b.minX) * (b.w - b.padding.left - b.padding.right);
+    }
+    function yToPx(y, b) {
+      return b.h - b.padding.bottom - (y - b.minY) / (b.maxY - b.minY) * (b.h - b.padding.top - b.padding.bottom);
+    }
+
+    function drawMainChart() {
+      const { b0, b1, b2 } = getManualParams();
+      drawMainChartFromParams(b0, b1, b2);
+    }
+
+    function drawMainChartFromParams(b0, b1, b2) {
+      const ctx = mainCtx;
+      const b = getChartBoundsForParams(b0, b1, b2);
+      ctx.clearRect(0, 0, b.w, b.h);
+
+      // Background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, b.w, b.h);
+
+      // Grid
+      ctx.strokeStyle = '#eef0f4';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#888';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const yTicks = 6;
+      for (let i = 0; i <= yTicks; i++) {
+        const yVal = b.minY + (i / yTicks) * (b.maxY - b.minY);
+        const py = yToPx(yVal, b);
+        ctx.beginPath();
+        ctx.moveTo(b.padding.left, py);
+        ctx.lineTo(b.w - b.padding.right, py);
+        ctx.stroke();
+        ctx.fillStyle = '#888';
+        ctx.fillText('$' + Math.round(yVal) + 'k', b.padding.left - 8, py);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const xTicks = 6;
+      for (let i = 0; i <= xTicks; i++) {
+        const xVal = b.minX + (i / xTicks) * (b.maxX - b.minX);
+        const px = xToPx(xVal, b);
+        ctx.strokeStyle = '#f3f4f6';
+        ctx.beginPath();
+        ctx.moveTo(px, b.padding.top);
+        ctx.lineTo(px, b.h - b.padding.bottom);
+        ctx.stroke();
+        ctx.fillStyle = '#888';
+        ctx.fillText(Math.round(xVal).toLocaleString(), px, b.h - b.padding.bottom + 8);
+      }
+
+      // Axis labels
+      ctx.save();
+      ctx.fillStyle = '#666';
+      ctx.font = '13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Size (square feet)', b.padding.left + (b.w - b.padding.left - b.padding.right) / 2, b.h - 4);
+      ctx.translate(16, b.padding.top + (b.h - b.padding.top - b.padding.bottom) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Price ($k)', 0, 0);
+      ctx.restore();
+
+      // Plot area border
+      ctx.strokeStyle = '#d9dde5';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(b.padding.left, b.padding.top, b.w - b.padding.left - b.padding.right, b.h - b.padding.top - b.padding.bottom);
+
+      const avgAge = averageAge(houses);
+
+      // Residuals (draw before line/points so they sit underneath)
+      if (toggleResiduals.checked) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        for (const h of houses) {
+          const pred = b0 + b1 * h.size + b2 * h.age;
+          const px = xToPx(h.size, b);
+          const pyActual = yToPx(h.price, b);
+          const pyPred = yToPx(pred, b);
+          if (!isFinite(pyPred)) continue;
+          ctx.beginPath();
+          ctx.moveTo(px, pyActual);
+          ctx.lineTo(px, pyPred);
+          ctx.stroke();
+          // small caps
+          ctx.beginPath();
+          ctx.moveTo(px - 3, pyPred);
+          ctx.lineTo(px + 3, pyPred);
+          ctx.stroke();
+        }
+      }
+
+      // Regression line (at average age)
+      const x1 = b.minX;
+      const x2 = b.maxX;
+      const y1 = b0 + b1 * x1 + b2 * avgAge;
+      const y2 = b0 + b1 * x2 + b2 * avgAge;
+      if (isFinite(y1) && isFinite(y2)) {
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(xToPx(x1, b), yToPx(y1, b));
+        ctx.lineTo(xToPx(x2, b), yToPx(y2, b));
+        ctx.stroke();
+      }
+
+      // Points
+      for (const h of houses) {
+        const px = xToPx(h.size, b);
+        const py = yToPx(h.price, b);
+        ctx.fillStyle = '#4f46e5';
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Annotation for average age
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Line shown at average age = ' + avgAge.toFixed(1) + ' yrs', b.padding.left + 8, b.padding.top + 8);
+    }
+    // ------------------------------------------------------------
+    // Optimization (Step 5)
+    // ------------------------------------------------------------
+    let opt = { b0: DEFAULT_B0, b1: DEFAULT_B1, b2: DEFAULT_B2, steps: 0, history: [], running: false, timer: null };
+
+    const lrRange = document.getElementById('lrRange');
+    const lrVal = document.getElementById('lrVal');
+    const stepCountEl = document.getElementById('stepCount');
+    const optMseVal = document.getElementById('optMseVal');
+    const optB0 = document.getElementById('optB0');
+    const optB1 = document.getElementById('optB1');
+    const optB2 = document.getElementById('optB2');
+    const optStatus = document.getElementById('optStatus');
+    const convergeBadge = document.getElementById('convergeBadge');
+    const btnStep = document.getElementById('btnStep');
+    const btnAuto = document.getElementById('btnAuto');
+    const btnPause = document.getElementById('btnPause');
+
+    function getLR() { return parseFloat(lrRange.value); }
+
+    function syncLrLabel() {
+      // show in readable form
+      const lr = getLR();
+      lrVal.textContent = lr.toFixed(2);
+    }
+
+    lrRange.addEventListener('input', () => {
+      syncLrLabel();
+      drawLandscapeChart();
+    });
+
+    function setOptParams(b0, b1, b2, resetHistory) {
+      opt.b0 = b0;
+      opt.b1 = b1;
+      opt.b2 = b2;
+      if (resetHistory) {
+        opt.steps = 0;
+        opt.history = [computeMSE(opt.b0, opt.b1, opt.b2, houses)];
+        convergeBadge.style.display = 'none';
+        optStatus.innerHTML = 'Parameters synced. Ready to optimize from here.';
+      }
+      syncOptUI();
+    }
+
+    function syncOptUI() {
+      stepCountEl.textContent = opt.steps;
+      const mse = computeMSE(opt.b0, opt.b1, opt.b2, houses);
+      optMseVal.textContent = isFinite(mse) ? formatNumber(mse, 1) : '∞';
+      optMseVal.className = 'metric-value ' + (mse < 700 ? 'good' : mse < 2500 ? 'ok' : 'bad');
+      optB0.textContent = opt.b0.toFixed(2);
+      optB1.textContent = opt.b1.toFixed(6);
+      optB2.textContent = opt.b2.toFixed(4);
+      drawLossChart();
+      drawLandscapeChart();
+    }
+
+    function computeGradients(b0, b1, b2, data) {
+      // Gradients of MSE = (1/n) * sum (pred - y)^2
+      // d/db0 = (2/n) * sum (pred - y)
+      // d/db1 = (2/n) * sum (pred - y) * size
+      // d/db2 = (2/n) * sum (pred - y) * age
+      let g0 = 0, g1 = 0, g2 = 0;
+      const n = data.length;
+      for (const h of data) {
+        const err = (b0 + b1 * h.size + b2 * h.age) - h.price;
+        g0 += err;
+        g1 += err * h.size;
+        g2 += err * h.age;
+      }
+      return { g0: 2 * g0 / n, g1: 2 * g1 / n, g2: 2 * g2 / n };
+    }
+
+    function doStep() {
+      const lr = getLR();
+      // Gradient descent in standardized space (see Step 4), then convert back
+      // to the raw b0/b1/b2 shown everywhere else.
+      const std = rawToStd(opt.b0, opt.b1, opt.b2, featStats);
+      const { g0, g1, g2 } = computeGradientsStd(std.B0, std.B1, std.B2, houses, featStats);
+
+      const raw = stdToRaw(std.B0 - lr * g0, std.B1 - lr * g1, std.B2 - lr * g2, featStats);
+      opt.b0 = raw.b0;
+      opt.b1 = raw.b1;
+      opt.b2 = raw.b2;
+      opt.steps += 1;
+
+      const mse = computeMSE(opt.b0, opt.b1, opt.b2, houses);
+      opt.history.push(mse);
+      if (opt.history.length > 600) opt.history.shift();
+
+      const gradMag = Math.sqrt(g0*g0 + g1*g1 + g2*g2); // in standardized units
+      const diverged = !isFinite(mse) || mse > 1e12 || Math.abs(opt.b1) > 10 || Math.abs(opt.b0) > 100000 || Math.abs(opt.b2) > 100;
+
+      // Update the main sliders/line to reflect the optimizer's current position.
+      // Clamp to slider ranges for display; keep opt as the true optimizer state.
+      const displayB0 = clamp(opt.b0, parseFloat(b0Range.min), parseFloat(b0Range.max));
+      const displayB1 = clamp(opt.b1, parseFloat(b1Range.min), parseFloat(b1Range.max));
+      const displayB2 = clamp(opt.b2, parseFloat(b2Range.min), parseFloat(b2Range.max));
+      b0Range.value = displayB0;
+      b1Range.value = displayB1;
+      b2Range.value = displayB2;
+      // Update the manual UI (reads from sliders) but don't reset opt history/params
+      b0Val.textContent = displayB0.toFixed(1);
+      b1Val.textContent = displayB1.toFixed(3);
+      b2Val.textContent = displayB2.toFixed(2);
+      eqB0.textContent = displayB0.toFixed(1);
+      eqB1.textContent = displayB1.toFixed(3);
+      eqB2.textContent = displayB2.toFixed(2);
+      // For the chart/metrics, show the true opt params (even if outside slider range)
+      // so divergence is visible.
+      const chartB0 = opt.b0, chartB1 = opt.b1, chartB2 = opt.b2;
+      const mseDisplay = computeMSE(chartB0, chartB1, chartB2, houses);
+      const maeDisplay = computeMAE(chartB0, chartB1, chartB2, houses);
+      mseVal.textContent = isFinite(mseDisplay) ? formatNumber(mseDisplay, 1) : '∞';
+      maeVal.textContent = isFinite(maeDisplay) ? '$' + formatNumber(maeDisplay, 1) + 'k' : '∞';
+      mseVal.className = 'metric-value ' + (mseDisplay < 700 ? 'good' : mseDisplay < 2500 ? 'ok' : 'bad');
+      drawMainChartFromParams(chartB0, chartB1, chartB2);
+      updatePredictionFromParams(chartB0, chartB1, chartB2);
+
+      // Status message
+      if (diverged) {
+        optStatus.innerHTML = '<span style="color:#dc2626;"><strong>Diverged!</strong> The learning rate is too high &mdash; the steps overshot so badly the error exploded. Hit "Start from scratch" and try a smaller learning rate.</span>';
+        stopAuto();
+        convergeBadge.style.display = 'none';
+      } else if (gradMag < 0.05) {
+        optStatus.innerHTML = '<span style="color:#059669;"><strong>Converged.</strong> The gradient is tiny, so further steps barely change anything. You\'ve found the best fit -- and you just invented gradient descent, the same loop real ML libraries run!</span>';
+        convergeBadge.style.display = 'inline-block';
+        stopAuto();
+      } else {
+        optStatus.innerHTML = `Step ${opt.steps}: nudged parameters downhill. Gradient magnitude = <strong>${formatNumber(gradMag, 2)}</strong>. The line in Step 3 just updated too.`;
+        convergeBadge.style.display = 'none';
+      }
+
+      syncOptUI();
+    }
+
+    function startAuto() {
+      if (opt.running) return;
+      opt.running = true;
+      btnAuto.style.display = 'none';
+      btnPause.style.display = 'inline-block';
+      btnStep.disabled = true;
+      optStatus.innerHTML = 'Running... watch the error fall and the line move.';
+      opt.timer = setInterval(() => {
+        // A few steps per tick; more per tick when the learning rate is small,
+        // so you can actually watch it settle at any setting.
+        const lrNow = getLR();
+        const perTick = lrNow >= 0.08 ? 1 : (lrNow >= 0.03 ? 3 : 8);
+        for (let i = 0; i < perTick; i++) {
+          if (!opt.running) break;
+          doStep();
+          // stop if diverged or converged
+          if (!opt.running) break;
+        }
+      }, 60);
+    }
+
+    function stopAuto() {
+      opt.running = false;
+      if (opt.timer) { clearInterval(opt.timer); opt.timer = null; }
+      btnAuto.style.display = 'inline-block';
+      btnPause.style.display = 'none';
+      btnStep.disabled = false;
+    }
+
+    btnStep.addEventListener('click', () => { stopAuto(); doStep(); });
+    btnAuto.addEventListener('click', startAuto);
+    btnPause.addEventListener('click', () => { stopAuto(); optStatus.innerHTML = 'Paused. You can take single steps or resume.'; });
+
+    document.getElementById('btnResetOpt').addEventListener('click', () => {
+      stopAuto();
+      const { b0, b1, b2 } = getManualParams();
+      setOptParams(b0, b1, b2, true);
+      optStatus.innerHTML = 'Reset to the values from your sliders. Ready to optimize.';
+    });
+
+    document.getElementById('btnZeroOpt').addEventListener('click', () => {
+      stopAuto();
+      setManualParams(0, 0, 0);
+      setOptParams(0, 0, 0, true);
+      optStatus.innerHTML = 'Starting from zeros (b0=0, b1=0, b2=0). Now watch the model learn everything from scratch.';
+    });
+    // ------------------------------------------------------------
+    // Loss chart
+    // ------------------------------------------------------------
+    const lossCanvas = document.getElementById('lossChart');
+    const lossCtx = lossCanvas.getContext('2d');
+
+    function drawLossChart() {
+      const ctx = lossCtx;
+      const w = lossCanvas.width;
+      const h = lossCanvas.height;
+      const pad = { top: 20, right: 25, bottom: 40, left: 70 };
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, w, h);
+
+      const hist = opt.history.length ? opt.history : [computeMSE(opt.b0, opt.b1, opt.b2, houses)];
+      // Clamp display to finite values
+      const finiteHist = hist.map(v => (isFinite(v) && v >= 0) ? v : null);
+      const valid = finiteHist.filter(v => v !== null);
+      let maxY = Math.max(...valid, 100);
+      let minY = 0;
+      // Add a little headroom
+      maxY = maxY * 1.15;
+      if (maxY === minY) maxY = minY + 1;
+
+      const maxX = Math.max(hist.length - 1, 10);
+
+      function xP(i) { return pad.left + (i / maxX) * (w - pad.left - pad.right); }
+      function yP(v) { return h - pad.bottom - ((v - minY) / (maxY - minY)) * (h - pad.top - pad.bottom); }
+
+      // Grid
+      ctx.strokeStyle = '#eef0f4';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#888';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const yTicks = 4;
+      for (let i = 0; i <= yTicks; i++) {
+        const v = minY + (i / yTicks) * (maxY - minY);
+        const py = yP(v);
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(w - pad.right, py); ctx.stroke();
+        ctx.fillStyle = '#888';
+        ctx.fillText(formatNumber(v, 0), pad.left - 8, py);
+      }
+
+      // X ticks
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const xTicks = Math.min(10, maxX);
+      for (let i = 0; i <= xTicks; i++) {
+        const step = Math.round((i / xTicks) * maxX);
+        const px = xP(step);
+        ctx.fillStyle = '#888';
+        ctx.fillText(step.toString(), px, h - pad.bottom + 6);
+      }
+
+      // Axes labels
+      ctx.fillStyle = '#666';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Step number', pad.left + (w - pad.left - pad.right) / 2, h - 5);
+      ctx.save();
+      ctx.translate(14, pad.top + (h - pad.top - pad.bottom) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('MSE (error)', 0, 0);
+      ctx.restore();
+
+      // Border
+      ctx.strokeStyle = '#d9dde5';
+      ctx.strokeRect(pad.left, pad.top, w - pad.left - pad.right, h - pad.top - pad.bottom);
+
+      // Line
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < hist.length; i++) {
+        const v = finiteHist[i];
+        if (v === null) { started = false; continue; }
+        const px = xP(i);
+        const py = yP(Math.min(v, maxY));
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Current point
+      const lastIdx = hist.length - 1;
+      const lastVal = finiteHist[lastIdx];
+      if (lastVal !== null) {
+        const px = xP(lastIdx);
+        const py = yP(Math.min(lastVal, maxY));
+        ctx.fillStyle = '#4f46e5';
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(px, py, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Empty state hint
+      if (hist.length <= 1) {
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Take a step to see the error decrease...', pad.left + (w - pad.left - pad.right) / 2, pad.top + (h - pad.top - pad.bottom) / 2);
+      }
+    }
+    // ------------------------------------------------------------
+    // Landscape chart (error vs one parameter)
+    // ------------------------------------------------------------
+    const landscapeCanvas = document.getElementById('landscapeChart');
+    const landscapeCtx = landscapeCanvas.getContext('2d');
+    const landscapeParam = document.getElementById('landscapeParam');
+
+    landscapeParam.addEventListener('change', drawLandscapeChart);
+
+    function getParamRange(param) {
+      if (param === 'b0') return { min: -100, max: 350, step: 2, label: 'b0 (base price)', current: opt.b0 };
+      if (param === 'b1') return { min: -0.05, max: 0.35, step: 0.002, label: 'b1 (size weight)', current: opt.b1 };
+      if (param === 'b2') return { min: -6, max: 3, step: 0.05, label: 'b2 (age weight)', current: opt.b2 };
+    }
+
+    function mseForParam(param, value) {
+      let b0 = opt.b0, b1 = opt.b1, b2 = opt.b2;
+      if (param === 'b0') b0 = value;
+      if (param === 'b1') b1 = value;
+      if (param === 'b2') b2 = value;
+      return computeMSE(b0, b1, b2, houses);
+    }
+
+    function gradientForParam(param) {
+      const g = computeGradients(opt.b0, opt.b1, opt.b2, houses);
+      if (param === 'b0') return g.g0;
+      if (param === 'b1') return g.g1;
+      if (param === 'b2') return g.g2;
+    }
+
+    // Same gradient on a comparable (standardized) scale, for judging
+    // "is it flat yet?" and sizing the arrow below.
+    function gradientForParamStd(param) {
+      const g = computeGradients(opt.b0, opt.b1, opt.b2, houses);
+      if (param === 'b0') return g.g0;
+      if (param === 'b1') return g.g1 / featStats.sdSize;
+      if (param === 'b2') return g.g2 / featStats.sdAge;
+      return 0;
+    }
+
+    function drawLandscapeChart() {
+      const ctx = landscapeCtx;
+      const w = landscapeCanvas.width;
+      const h = landscapeCanvas.height;
+      const pad = { top: 20, right: 30, bottom: 45, left: 70 };
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, w, h);
+
+      const param = landscapeParam.value;
+      const range = getParamRange(param);
+      const values = [];
+      for (let v = range.min; v <= range.max + 1e-9; v += range.step) values.push(v);
+
+      const errors = values.map(v => mseForParam(param, v));
+      const finiteErrors = errors.filter(e => isFinite(e));
+      let minE = Math.min(...finiteErrors);
+      let maxE = Math.max(...finiteErrors);
+      // Keep the view sensible
+      maxE = Math.min(maxE, minE + (maxE - minE) * 1.0);
+      // Add padding
+      const ePad = (maxE - minE) * 0.12 || 1;
+      const yMin = Math.max(0, minE - ePad);
+      const yMax = maxE + ePad;
+
+      function xP(v) { return pad.left + ((v - range.min) / (range.max - range.min)) * (w - pad.left - pad.right); }
+      function yP(e) { return h - pad.bottom - ((e - yMin) / (yMax - yMin)) * (h - pad.top - pad.bottom); }
+
+      // Grid Y
+      ctx.strokeStyle = '#eef0f4';
+      ctx.lineWidth = 1;
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const v = yMin + (i / 4) * (yMax - yMin);
+        const py = yP(v);
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(w - pad.right, py); ctx.stroke();
+        ctx.fillStyle = '#888';
+        ctx.fillText(formatNumber(v, 0), pad.left - 8, py);
+      }
+
+      // Grid X
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const xTicks = 6;
+      for (let i = 0; i <= xTicks; i++) {
+        const v = range.min + (i / xTicks) * (range.max - range.min);
+        const px = xP(v);
+        ctx.strokeStyle = '#f3f4f6';
+        ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, h - pad.bottom); ctx.stroke();
+        ctx.fillStyle = '#888';
+        const decimals = param === 'b1' ? 3 : (param === 'b2' ? 1 : 0);
+        ctx.fillText(v.toFixed(decimals), px, h - pad.bottom + 6);
+      }
+
+      // Axis labels
+      ctx.fillStyle = '#666';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(range.label, pad.left + (w - pad.left - pad.right) / 2, h - 2);
+      ctx.save();
+      ctx.translate(14, pad.top + (h - pad.top - pad.bottom) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Error (MSE)', 0, 0);
+      ctx.restore();
+
+      // Border
+      ctx.strokeStyle = '#d9dde5';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad.left, pad.top, w - pad.left - pad.right, h - pad.top - pad.bottom);
+
+      // Curve
+      ctx.strokeStyle = '#6366f1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < values.length; i++) {
+        const e = errors[i];
+        if (!isFinite(e)) { started = false; continue; }
+        const clampedE = Math.min(Math.max(e, yMin), yMax);
+        const px = xP(values[i]);
+        const py = yP(clampedE);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Current point
+      const curVal = range.current;
+      const curErr = mseForParam(param, curVal);
+      if (isFinite(curErr)) {
+        const px = xP(clamp(curVal, range.min, range.max));
+        const py = yP(clamp(curErr, yMin, yMax));
+
+        // vertical guide
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, h - pad.bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Gradient arrow (shows uphill direction, and we label downhill)
+        const grad = gradientForParam(param);
+        // Scale arrow for visibility in parameter-space pixels
+        // We want an arrow that represents a small step in parameter units
+        const paramSpan = range.max - range.min;
+        // pick a delta that is visible: a fraction of the span
+        let delta = paramSpan * 0.12;
+        // but also make direction reflect actual gradient sign
+        // Arrow pointing in gradient direction (uphill)
+        const dir = grad >= 0 ? 1 : -1;
+        // If gradient is tiny, make arrow smaller
+        const gradMag = Math.abs(gradientForParamStd(param));
+        // Normalize arrow length by gradient magnitude relative to a "typical" scale
+        // but keep it visible
+        let arrowParamLen = delta * (0.25 + 0.75 * Math.min(1, gradMag / 100));
+        if (gradMag < 0.05) arrowParamLen = 0;
+        const arrowEndVal = curVal + dir * arrowParamLen;
+        const arrowEndErr = mseForParam(param, arrowEndVal);
+
+        if (arrowParamLen > 0 && isFinite(arrowEndErr)) {
+          const ax2 = xP(clamp(arrowEndVal, range.min, range.max));
+          const ay2 = yP(clamp(arrowEndErr, yMin, yMax));
+
+          // uphill arrow (gradient direction) - pink/red
+          drawArrow(ctx, px, py, ax2, ay2, '#ef4444');
+          // downhill arrow (opposite) - green
+          const downEndVal = curVal - dir * arrowParamLen;
+          const downEndErr = mseForParam(param, downEndVal);
+          if (isFinite(downEndErr)) {
+            const dx2 = xP(clamp(downEndVal, range.min, range.max));
+            const dy2 = yP(clamp(downEndErr, yMin, yMax));
+            drawArrow(ctx, px, py, dx2, dy2, '#10b981');
+          }
+
+          // Labels
+          ctx.font = '11px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = '#ef4444';
+          ctx.fillText('gradient (uphill)', Math.min(w - pad.right - 110, ax2 + 4), Math.max(pad.top + 12, ay2 - 4));
+          ctx.fillStyle = '#059669';
+          ctx.fillText('step (downhill)', Math.min(w - pad.right - 100, dx2 + 4), Math.min(h - pad.bottom - 4, dy2 + 14));
+        }
+
+        // Point
+        ctx.fillStyle = '#7c3aed';
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Label current
+        ctx.fillStyle = '#5b21b6';
+        ctx.font = '12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        const decimals = param === 'b1' ? 4 : (param === 'b2' ? 3 : 1);
+        ctx.fillText('you are here (' + curVal.toFixed(decimals) + ')', px, py - 10);
+      }
+
+      // Caption update
+      const grad = gradientForParamStd(param);
+      const dirText = Math.abs(grad) < 0.05 ? 'almost flat here (gradient ~ 0)' : (grad > 0 ? 'slope is positive here, so downhill is to the LEFT' : 'slope is negative here, so downhill is to the RIGHT');
+      document.getElementById('landscapeCaption').innerHTML =
+        'The pink arrow shows the gradient (uphill). Green shows the gradient descent step (downhill). ' +
+        '<strong>' + dirText + '</strong>.';
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 5) return;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      // arrowhead
+      const angle = Math.atan2(dy, dx);
+      const head = Math.min(10, len * 0.35);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+    // ------------------------------------------------------------
+    // Prediction (Step 6)
+    // ------------------------------------------------------------
+    const predSize = document.getElementById('predSize');
+    const predAge = document.getElementById('predAge');
+    const predPrice = document.getElementById('predPrice');
+    const predNote = document.getElementById('predNote');
+    const predCalc = document.getElementById('predCalc');
+
+    function updatePrediction() {
+      const { b0, b1, b2 } = getManualParams();
+      updatePredictionFromParams(b0, b1, b2);
+    }
+
+    function updatePredictionFromParams(b0, b1, b2) {
+      const size = parseFloat(predSize.value);
+      const age = parseFloat(predAge.value);
+      if (!isFinite(size) || !isFinite(age)) {
+        predPrice.textContent = '$—';
+        predNote.textContent = 'Please enter valid numbers for size and age.';
+        return;
+      }
+      const price = predict(b0, b1, b2, size, age);
+      const priceClamped = Math.max(0, price);
+      predPrice.textContent = isFinite(priceClamped) ? '$' + formatNumber(priceClamped, 1) + 'k' : '$—';
+      predNote.textContent = `Based on b0=${b0.toFixed(2)}, b1=${b1.toFixed(5)}, b2=${b2.toFixed(3)}`;
+
+      const b1Sign = b1 >= 0 ? '+' : '−';
+      const b2Sign = b2 >= 0 ? '+' : '−';
+      const term1 = b0.toFixed(2);
+      const term2 = Math.abs(b1 * size).toFixed(2);
+      const term3 = (Math.abs(b2) * age).toFixed(2);
+      predCalc.innerHTML =
+        `price = <strong>${b0.toFixed(2)}</strong> ${b1Sign} <strong>${Math.abs(b1).toFixed(5)}</strong> &times; ${size.toLocaleString()} ${b2Sign} <strong>${Math.abs(b2).toFixed(3)}</strong> &times; ${age}` +
+        `<br>= ${term1} ${b1Sign} ${term2} ${b2Sign} ${term3}` +
+        `<br>= <strong style="color:#047857; font-size:18px;">${isFinite(priceClamped) ? '$' + priceClamped.toFixed(1) + 'k' : '—'}</strong>` +
+        (price < 0 ? ' <span style="color:#b45309;">(model went below $0 &mdash; a sign the parameters need fitting!)</span>' : '');
+    }
+
+    document.getElementById('btnPredict').addEventListener('click', updatePrediction);
+    predSize.addEventListener('input', updatePrediction);
+    predAge.addEventListener('input', updatePrediction);
+
+    document.getElementById('btnUseOptimized').addEventListener('click', () => {
+      // If the optimizer hasn't run, run a quick "perfect" fit via many steps from current position
+      // but better: run a silent batch of gradient descent to convergence from current opt params.
+      runSilentOptimization();
+      setManualParams(opt.b0, opt.b1, opt.b2);
+      setOptParams(opt.b0, opt.b1, opt.b2, false);
+      updatePrediction();
+      optStatus.innerHTML = '<span style="color:#059669;"><strong>Optimized parameters applied.</strong> These are the best-fit values the optimizer found.</span>';
+      convergeBadge.style.display = 'inline-block';
+    });
+
+    function optimizeToConvergence(start) {
+      // Gradient descent in standardized space with a safe learning rate.
+      // Returns { b0, b1, b2, iterations } or null if it diverged.
+      const stats = featStats;
+      const std = rawToStd(start.b0, start.b1, start.b2, stats);
+      let B0 = std.B0, B1 = std.B1, B2 = std.B2;
+      const lr = 0.1;
+      const maxIter = 3000;
+      let iterations = 0;
+      for (let i = 0; i < maxIter; i++) {
+        const { g0, g1, g2 } = computeGradientsStd(B0, B1, B2, houses, stats);
+        const mag = Math.sqrt(g0 * g0 + g1 * g1 + g2 * g2);
+        if (!isFinite(mag)) return null;
+        if (mag < 0.01) break;
+        B0 -= lr * g0; B1 -= lr * g1; B2 -= lr * g2;
+        if (!isFinite(B0) || !isFinite(B1) || !isFinite(B2)) return null;
+        iterations++;
+      }
+      const raw = stdToRaw(B0, B1, B2, stats);
+      if (!isFinite(raw.b0) || !isFinite(raw.b1) || !isFinite(raw.b2)) return null;
+      const mse = computeMSE(raw.b0, raw.b1, raw.b2, houses);
+      if (!isFinite(mse) || mse > 1e12) return null;
+      return { b0: raw.b0, b1: raw.b1, b2: raw.b2, iterations };
+    }
+
+    function runSilentOptimization() {
+      // Optimize silently from wherever we are; if that state has diverged,
+      // fall back to the manual sliders, then to the defaults.
+      const res = optimizeToConvergence(opt)
+        || optimizeToConvergence(getManualParams())
+        || optimizeToConvergence({ b0: DEFAULT_B0, b1: DEFAULT_B1, b2: DEFAULT_B2 });
+      if (!res) return;
+      opt.b0 = res.b0; opt.b1 = res.b1; opt.b2 = res.b2;
+      opt.steps += res.iterations;
+      opt.history.push(computeMSE(res.b0, res.b1, res.b2, houses));
+      if (opt.history.length > 600) opt.history.shift();
+      syncOptUI();
+    }
+
+    // ------------------------------------------------------------
+    // Wiring & init
+    // ------------------------------------------------------------
+    document.getElementById('btnNewData').addEventListener('click', () => {
+      stopAuto();
+      houses = generateData(14);
+      computeFeatStats(houses);
+      renderTable();
+      // Reset optimizer history but keep params
+      opt.history = [computeMSE(opt.b0, opt.b1, opt.b2, houses)];
+      opt.steps = 0;
+      convergeBadge.style.display = 'none';
+      optStatus.innerHTML = 'New dataset generated. Your parameters stayed the same &mdash; see how the fit changed?';
+      syncManualUI();
+      syncOptUI();
+    });
+
+    // Size each canvas bitmap to its on-screen width (keeping its aspect
+    // ratio) so chart text stays legible on small screens instead of the
+    // whole 900px-wide drawing being shrunk by CSS.
+    function fitCanvases() {
+      const specs = [[mainCanvas, 520], [lossCanvas, 300], [landscapeCanvas, 280]];
+      for (const [canvas, origH] of specs) {
+        const cssW = canvas.clientWidth;
+        if (!cssW) continue;
+        const w = Math.max(300, Math.round(cssW));
+        const h = Math.round(w * origH / 900);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+      }
+    }
+
+    function init() {
+      houses = generateData(14);
+      computeFeatStats(houses);
+      renderTable();
+      fitCanvases();
+      syncLrLabel();
+      // Initialize with reasonable starting params
+      setManualParams(DEFAULT_B0, DEFAULT_B1, DEFAULT_B2);
+      setOptParams(DEFAULT_B0, DEFAULT_B1, DEFAULT_B2, true);
+      syncManualUI();
+      updatePrediction();
+      // Draw charts (syncManualUI already draws main chart)
+      drawLossChart();
+      drawLandscapeChart();
+    }
+
+    // Handle window resize (canvas is responsive via CSS; redraw for crispness)
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        fitCanvases();
+        drawMainChart();
+        drawLossChart();
+        drawLandscapeChart();
+      }, 100);
+    });
+
+    init();
+  </script>
+</body>
+</html>
